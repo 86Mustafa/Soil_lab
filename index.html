@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5a7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="إدخال نتائج فحوصات التربة وتنزيل الفورما الرسمية PDF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>سجل فحوصات التربة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Naskh+Arabic:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: lab bench — saved reports rail | entry sheet | live paper preview of the official form */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --surface-2:#f5f8fa; --line:#d5dee5; --line-strong:#b6c4cf;
+  --ink:#16232e; --muted:#5b6b78; --accent:#1f5a7a; --accent-ink:#ffffff; --accent-soft:#e1edf3;
+  --soil:#8a5a22; --soil-soft:#f5ebdd; --bad:#b3261e; --bad-soft:#fbe7e5; --ok:#2e6b3f;
+  --paper:#ffffff; --paper-ink:#111111; --shadow:0 1px 2px rgba(22,35,46,.06),0 6px 20px rgba(22,35,46,.06);
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-sheet:"Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;
+  --f-sheet-lat:"Open Sans","Noto Naskh Arabic",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161c; --surface:#16212a; --surface-2:#1b2832; --line:#2a3946; --line-strong:#3a4c5b;
+  --ink:#e4ecf2; --muted:#93a4b2; --accent:#6fb0d4; --accent-ink:#0b1a24; --accent-soft:#1d3444;
+  --soil:#d9a565; --soil-soft:#33281b; --bad:#ff8a80; --bad-soft:#3a1d1b; --ok:#8fd19e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#16212a; --surface-2:#1b2832; --line:#2a3946; --line-strong:#3a4c5b;
+  --ink:#e4ecf2; --muted:#93a4b2; --accent:#6fb0d4; --accent-ink:#0b1a24; --accent-soft:#1d3444;
+  --soil:#d9a565; --soil-soft:#33281b; --bad:#ff8a80; --bad-soft:#3a1d1b; --ok:#8fd19e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:40px;height:40px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+.brand h1{font-family:var(--f-display);font-size:1.25rem;margin:0;line-height:1.2;font-weight:600}
+.brand p{margin:0;color:var(--muted);font-size:.82rem}
+.top-actions{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);background:var(--surface);border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.soil{background:var(--soil);border-color:var(--soil);color:var(--surface)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn svg{width:18px;height:18px;flex:none}
+.icon-btn{border:none;background:transparent;border-radius:7px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon-btn:hover{background:var(--bad-soft);color:var(--bad)}
+
+main.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 440px;gap:20px;padding-block:20px;align-items:start}
+@media (max-width:1280px){main.layout{grid-template-columns:230px minmax(0,1fr)} .preview-col{grid-column:1/-1}}
+@media (max-width:860px){main.layout{grid-template-columns:minmax(0,1fr)} main.layout > aside{order:3} .preview-col{order:2}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-family:var(--f-display);font-size:1rem;margin:0;font-weight:600}
+.panel-b{padding:16px}
+.label{font-size:.78rem;color:var(--muted);font-weight:500}
+
+/* saved list */
+.saved-list{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto}
+.saved-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.saved-item:hover{background:var(--surface-2)}
+.saved-item.active{background:var(--accent-soft);border-color:var(--accent)}
+.saved-item .meta{min-width:0;flex:1}
+.saved-item .t{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-item .s{font-size:.78rem;color:var(--muted)}
+.code-chip{font-family:var(--f-num);font-size:.72rem;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);flex:none;margin-top:2px;direction:ltr}
+.code-chip.sa{background:var(--soil-soft);color:var(--soil)}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.88rem}
+.backup-row{display:flex;gap:6px;padding:0 10px 12px;flex-wrap:wrap}.backup-row .btn{font-size:.82rem;padding:6px 10px}
+.store-note{font-size:.75rem;color:var(--muted);padding:8px 16px 14px}
+
+/* type switch */
+.type-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-opt{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--surface);text-align:start;display:flex;flex-direction:column;gap:2px}
+.type-opt:hover{border-color:var(--line-strong)}
+.type-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.type-opt .n{font-family:var(--f-display);font-weight:600}
+.type-opt .c{font-family:var(--f-num);font-size:.75rem;color:var(--muted);direction:ltr;text-align:end}
+@media (max-width:480px){.type-switch{grid-template-columns:1fr}}
+
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field input{border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:8px 10px;width:100%}
+.field input:focus{border-color:var(--accent)}
+.ltr{direction:ltr;text-align:left}
+.section-title{font-family:var(--f-display);font-weight:600;font-size:.95rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.editor{display:flex;flex-direction:column;gap:18px}
+.editor .panel-b{display:flex;flex-direction:column;gap:18px}
+.status{font-size:.8rem;color:var(--muted);margin-inline-start:auto}
+.status.dirty{color:var(--soil)}
+.example-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soil-soft);color:var(--soil);border-radius:10px;padding:10px 14px;font-size:.88rem}
+.example-banner .btn{margin-inline-start:auto;padding:5px 12px;font-size:.85rem}
+
+/* data table */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.data{border-collapse:collapse;width:100%;min-width:560px}
+table.data th{background:var(--surface-2);font-size:.78rem;font-weight:600;color:var(--muted);padding:8px 8px;text-align:center;border-bottom:1px solid var(--line);line-height:1.35}
+table.data th .u{display:block;font-weight:400;font-size:.72rem}
+table.data td{border-bottom:1px solid var(--line);padding:4px;text-align:center}
+table.data tr:last-child td{border-bottom:none}
+table.data td.idx{color:var(--muted);font-family:var(--f-num);font-size:.78rem;width:34px}
+table.data input{width:100%;min-width:70px;border:1px solid transparent;background:transparent;border-radius:7px;padding:7px 6px;text-align:center;font-family:var(--f-num);font-size:.92rem;font-variant-numeric:tabular-nums}
+table.data input:hover{border-color:var(--line)}
+table.data input:focus{border-color:var(--accent);background:var(--surface)}
+table.data input.err{border-color:var(--bad);background:var(--bad-soft)}
+td.calc{font-family:var(--f-num);color:var(--soil);font-weight:500;font-variant-numeric:tabular-nums;min-width:80px}
+td.calc.err{color:var(--bad);font-family:var(--f-body);font-size:.75rem}
+th.calc-h{color:var(--soil)!important}
+.tbl-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.8rem;color:var(--muted)}
+.stat b{font-family:var(--f-num);color:var(--ink);font-weight:500}
+
+.fill-box{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:10px;padding:12px}
+.fill-box .field{width:110px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:.9rem}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* preview */
+.preview-col{position:sticky;top:16px}
+@media (max-width:1280px){.preview-col{position:static}}
+.preview-stage{background:var(--surface-2);padding:14px;display:flex;flex-direction:column;gap:14px;border-radius:0 0 14px 14px}
+.page-box{width:100%;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18);background:var(--paper)}
+.page-box > .sheet{transform-origin:top right}
+.preview-col .panel-h .label{margin-inline-start:auto}
+
+/* official sheet (always paper) — flow layout inside the double frame, nothing overlaps */
+.sheet{width:794px;height:1123px;padding:34px 32px;background:var(--paper);color:var(--paper-ink);font-family:var(--f-sheet);direction:rtl;overflow:hidden;box-sizing:border-box}
+.sheet *{letter-spacing:0;box-sizing:border-box}
+.sh-frame{height:100%;border:3px double var(--paper-ink);padding:22px 28px 20px;display:flex;flex-direction:column;gap:16px}
+.sh-head{display:flex;align-items:center;gap:20px}
+.sh-titles{flex:1;min-width:0;text-align:center;font-size:18px;line-height:1.95}
+.sh-titles .code-line{font-weight:700;margin-top:6px}
+.sh-code{flex:none;width:205px;border:2px solid #c8643c;padding:8px 6px;text-align:center;font-family:var(--f-sheet-lat);font-size:12.5px;line-height:2.15;direction:ltr}
+.sh-code.sa{border-color:#6f7c99}
+.sh-row{display:flex;align-items:center;gap:20px}
+.sh-row .sh-test{flex:1}
+.sh-test{text-align:center;font-family:var(--f-sheet-lat);font-weight:700;font-size:19px}
+.sh-test.light{font-weight:400;margin-block:14px 6px}
+.sh-env{flex:none;width:180px;height:100px;border:1px solid var(--paper-ink);padding:6px 10px;font-size:13px;font-weight:700;display:flex;flex-direction:column;justify-content:space-between}
+.sh-env .v{font-family:var(--f-sheet-lat);font-weight:400;margin-right:4px}
+.sh-bh{direction:ltr;text-align:left;font-family:var(--f-sheet-lat);font-size:17px;line-height:2.3;padding-left:60px}
+.sh-bh .v{font-weight:600;margin-left:8px;font-family:var(--f-sheet-lat)}
+.sh-meta{text-align:center;font-family:var(--f-sheet-lat);font-size:12.5px;direction:ltr;margin-top:-8px}
+table.sh-tbl{width:88%;margin:0 auto;border-collapse:collapse;table-layout:fixed}
+table.sh-tbl th,table.sh-tbl td{border:1.2px solid var(--paper-ink);text-align:center;vertical-align:middle;padding:0 4px;overflow:hidden;white-space:nowrap}
+table.sh-tbl th{font-weight:400;font-size:16px;line-height:1.4;white-space:normal}
+table.sh-tbl td{font-family:var(--f-sheet-lat);font-size:14.5px;line-height:1}
+table.sh-tbl th.calc{font-size:13.5px;font-weight:700}
+.sh-mc table.sh-tbl th{height:62px}
+.sh-mc table.sh-tbl td{height:35px}
+.sh-sa table.sh-tbl th{height:50px}
+.sh-sa table.sh-tbl td{height:31px}
+.sh-foot{margin-top:auto}
+.sh-mc .sh-foot{padding-right:40px;font-size:15px;line-height:2.3}
+.sh-foot .v{font-weight:600}
+.sheet .d{font-family:var(--f-sheet-lat);font-weight:600}
+.sh-sa .sh-foot{border:1px solid var(--paper-ink);display:grid;grid-template-columns:1fr 1fr;margin-inline:10px}
+.sh-sa .sh-foot > div{padding:8px 18px 14px;font-size:14px;line-height:2.4}
+.sh-sa .sh-foot > div + div{border-right:1px solid var(--paper-ink)}
+.sh-page{font-family:var(--f-sheet-lat);font-size:11px;direction:ltr;text-align:left;margin-top:-6px}
+#print-root{position:fixed;left:-12000px;top:0;pointer-events:none}
+
+/* toast & dialog */
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:.9rem;z-index:50;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;max-width:380px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(10,20,28,.45)}
+dialog h3{font-family:var(--f-display);margin:0 0 6px;font-size:1.05rem}
+dialog p{margin:0 0 16px;color:var(--muted)}
+dialog .row{display:flex;gap:8px;justify-content:flex-start}
+.busy{position:fixed;inset:0;background:rgba(10,20,28,.35);display:grid;place-items:center;z-index:60}
+.busy div{background:var(--surface);padding:16px 22px;border-radius:12px;box-shadow:var(--shadow);font-weight:500}
+@media (prefers-reduced-motion:no-preference){.btn,.type-opt,.saved-item{transition:background .15s,border-color .15s}}
+</style>
+
+<div dir="rtl" lang="ar">
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="var(--accent-ink)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/><circle cx="7" cy="12" r="1.6" fill="var(--accent-ink)"/><circle cx="16" cy="7" r="1.3" fill="var(--accent-ink)"/><circle cx="12" cy="17" r="1.9" fill="var(--accent-ink)"/></svg>
+      </div>
+      <div>
+        <h1>سجل فحوصات التربة</h1>
+        <p>جامعة القادسية / كلية الهندسة — مكتب الخدمات العلمية والاستشارية / المختبر الانشائي</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btn-new" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>فورما جديدة</button>
+      <button class="btn" id="btn-save" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>حفظ</button>
+      <button class="btn primary" id="btn-pdf" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>تنزيل PDF</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout wrap">
+  <!-- saved reports -->
+  <aside class="panel">
+    <div class="panel-h"><h2>الفورمات المحفوظة</h2><span class="label" id="saved-count"></span></div>
+    <ul class="saved-list" id="saved-list"><li class="empty">جاري التحميل…</li></ul>
+    <div class="store-note" id="store-note"></div>
+    <div class="backup-row"><button class="btn ghost" type="button" id="btn-export">نسخة احتياطية</button><label class="btn ghost" for="imp-file">استرجاع</label><input type="file" id="imp-file" accept=".json,application/json" hidden></div>
+  </aside>
+
+  <!-- editor -->
+  <section class="panel editor">
+    <div class="panel-h"><h2 id="editor-title">إدخال نتائج الفحص</h2><span class="status" id="status"></span></div>
+    <div class="panel-b">
+      <div>
+        <p class="section-title">نوع الفحص</p>
+        <div class="type-switch" role="group" aria-label="نوع الفحص">
+          <button class="type-opt" type="button" data-type="mc" id="type-mc"><span class="n">المحتوى الرطوبي</span><span class="c">Moisture content · T 69</span></button>
+          <button class="type-opt" type="button" data-type="sa" id="type-sa"><span class="n">التحليل المنخلي (منخل 200)</span><span class="c">Sieve analysis · T 72</span></button>
+        </div>
+      </div>
+
+      <div id="example-banner" class="example-banner" hidden>
+        هذه بيانات مثال لتوضيح طريقة العمل وليست نتائج حقيقية.
+        <button class="btn" type="button" id="btn-clear-example">مسح المثال والبدء</button>
+      </div>
+
+      <div>
+        <p class="section-title">بيانات المشروع</p>
+        <div class="fields">
+          <label class="field"><span class="label">اسم المشروع (Project)</span><input id="f-project" autocomplete="off"></label>
+          <label class="field"><span class="label">رقم البئر (Bore hole)</span><input id="f-borehole" class="ltr" placeholder="BH-1" autocomplete="off"></label>
+          <label class="field" data-only="sa"><span class="label">الرمز المختبري</span><input id="f-labcode" class="ltr" autocomplete="off"></label>
+          <label class="field" data-only="mc"><span class="label">درجة الحرارة (°C)</span><input id="f-temp" inputmode="decimal" class="ltr" autocomplete="off"></label>
+          <label class="field" data-only="mc"><span class="label">الرطوبة (%)</span><input id="f-humidity" inputmode="decimal" class="ltr" autocomplete="off"></label>
+          <label class="field"><span class="label">التاريخ</span><input id="f-date" type="date"></label>
+          <label class="field"><span class="label">اسم الفاحص</span><input id="f-examiner" autocomplete="name"></label>
+          <label class="field" data-only="sa"><span class="label">مسؤولة المختبر</span><input id="f-supervisor" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div>
+        <p class="section-title">قراءات الفحص <span class="label" id="unit-note">(الأوزان بالغرام، العمق بالمتر)</span></p>
+        <div class="tbl-wrap"><table class="data" id="data-table"><thead></thead><tbody></tbody></table></div>
+      </div>
+
+      <div class="tbl-actions">
+        <button class="btn" type="button" id="btn-add-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة عمق</button>
+        <button class="btn ghost" type="button" id="btn-toggle-fill">تعبئة الأعماق تلقائياً</button>
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div class="fill-box" id="fill-box" hidden>
+        <label class="field"><span class="label">من عمق (م)</span><input id="fill-start" inputmode="decimal" class="ltr" value="1"></label>
+        <label class="field"><span class="label">كل (م)</span><input id="fill-step" inputmode="decimal" class="ltr" value="1.5"></label>
+        <label class="field"><span class="label">عدد الأعماق</span><input id="fill-count" inputmode="numeric" class="ltr" value="8"></label>
+        <button class="btn soil" type="button" id="btn-fill">تطبيق</button>
+        <span class="label">تُكتب الأعماق في الصفوف الحالية وتُضاف صفوف عند الحاجة، ولا تُمسح الأوزان.</span>
+      </div>
+
+      <div class="opts">
+        <label class="check"><input type="checkbox" id="opt-calc"><span id="opt-calc-label">إضافة عمود نسبة الرطوبة المحسوبة إلى الـ PDF</span></label>
+        <label class="check"><input type="checkbox" id="opt-eastern"><span>كتابة الأرقام في الـ PDF بالأرقام العربية (١٢٣)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- preview -->
+  <section class="panel preview-col">
+    <div class="panel-h"><h2>معاينة الفورما</h2><span class="label" id="page-count"></span></div>
+    <div class="preview-stage" id="preview"></div>
+  </section>
+</main>
+</div>
+
+<div id="print-root" aria-hidden="true"></div>
+<dialog id="out-dlg" dir="rtl"><h3>ملف الـ PDF جاهز</h3><p id="out-name"></p><div class="row"><button class="btn primary" id="out-save" type="button">حفظ في الجهاز</button><button class="btn" id="out-share" type="button">مشاركة</button><button class="btn ghost" id="out-close" type="button">إغلاق</button></div></dialog>
+<dialog id="confirm-dlg" dir="rtl"><h3 id="cd-title"></h3><p id="cd-msg"></p><div class="row"><button class="btn primary" id="cd-ok" type="button">نعم</button><button class="btn" id="cd-cancel" type="button">إلغاء</button></div></dialog>
+
+<script src="libs/html2canvas.min.js"></script>
+<script src="libs/jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normDigits = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/,/g,'.');
+const num = s => { const t = normDigits(s).trim(); if (t === '') return null; const n = Number(t); return isFinite(n) ? n : NaN; };
+const toEastern = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g, '٫');
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmt = n => (Math.round(n*10)/10).toFixed(1);
+
+/* ---------- test definitions (columns as on the official forms) ---------- */
+const TYPES = {
+  mc: {
+    code:'T 69', eco:'E.C.O:00-17-05-69-01', name:'المحتوى الرطوبي', capacity:12,
+    cols:[
+      {k:'depth', label:'العمق', unit:'م'},
+      {k:'a', label:'وزن الوعاء', unit:'غم'},
+      {k:'b', label:'وزن الوعاء + التربة الرطبة', unit:'غم'},
+      {k:'c', label:'وزن الوعاء + التربة الجافة', unit:'غم'}
+    ],
+    sheetOrder:['c','b','a','depth'],
+    sheetHead:{c:'وزن الوعاء<br>+التربة الجافة', b:'وزن الوعاء<br>وزن التربة الرطبة', a:'وزن الوعاء', depth:'العمق'},
+    calcLabel:'نسبة الرطوبة w %', calcOpt:'إضافة عمود نسبة الرطوبة المحسوبة إلى الـ PDF',
+    calc(r){
+      const a=num(r.a), b=num(r.b), c=num(r.c);
+      if (a==null||b==null||c==null) return {v:null};
+      if ([a,b,c].some(Number.isNaN)) return {err:'قيمة غير صالحة', bad:[]};
+      if (c<=a) return {err:'الجاف ≤ الوعاء', bad:['c']};
+      if (b<c) return {err:'الرطب أقل من الجاف', bad:['b']};
+      return {v:(b-c)/(c-a)*100};
+    }
+  },
+  sa: {
+    code:'T 72', eco:'E.C.O:00-17-05-72-01', name:'التحليل المنخلي', capacity:15,
+    cols:[
+      {k:'depth', label:'العمق', unit:'م'},
+      {k:'w', label:'وزن العينة', unit:'غم'},
+      {k:'r', label:'الوزن المتبقي على منخل 200', unit:'غم'}
+    ],
+    sheetOrder:['r','depth','w'],
+    sheetHead:{r:'الوزن المتبقي على منخل 200', depth:'العمق', w:'وزن العينة'},
+    calcLabel:'المار من منخل 200 %', calcOpt:'إضافة عمود نسبة المار من منخل 200 إلى الـ PDF',
+    calc(r){
+      const w=num(r.w), rr=num(r.r);
+      if (w==null||rr==null) return {v:null};
+      if (Number.isNaN(w)||Number.isNaN(rr)) return {err:'قيمة غير صالحة', bad:[]};
+      if (w<=0) return {err:'وزن العينة صفر', bad:['w']};
+      if (rr>w) return {err:'المتبقي أكبر من العينة', bad:['r']};
+      return {v:(w-rr)/w*100};
+    }
+  }
+};
+
+/* ---------- state ---------- */
+const blankRow = () => ({depth:'',a:'',b:'',c:'',w:'',r:''});
+function newReport(type){
+  return {id:null, type:type||'mc', project:'', borehole:'', labcode:'', temp:'', humidity:'',
+    date:today(), examiner:'', supervisor:'', showCalc:false, eastern:false,
+    rows:Array.from({length:6}, blankRow), example:false};
+}
+function exampleReport(){
+  const r = newReport('mc');
+  Object.assign(r, {project:'مثال: بناية سكنية — الديوانية', borehole:'BH-1', temp:'24', humidity:'38', examiner:'', example:true,
+    rows:[
+      {depth:'1.0', a:'32.4', b:'118.6', c:'104.2'},
+      {depth:'2.5', a:'31.8', b:'125.3', c:'108.9'},
+      {depth:'4.0', a:'33.1', b:'121.7', c:'105.0'},
+      {depth:'5.5', a:'32.0', b:'130.2', c:'111.6'},
+      {depth:'7.0', a:'31.5', b:'119.9', c:'101.4'},
+      {depth:'', a:'', b:'', c:''}
+    ].map(x => Object.assign(blankRow(), x))});
+  return r;
+}
+let cur = null, dirty = false, reports = [], store = null;
+const DRAFT_KEY = 'soil-lab-draft-v1';
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+/* ---------- storage: shared db, or this device as fallback ---------- */
+function makeLocalStore(){
+  const KEY='soil-lab-reports-v1'; let cb=null;
+  const read = () => { try { return JSON.parse(lsGet(KEY)||'[]'); } catch(e){ return []; } };
+  const emit = () => cb && cb(read().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)));
+  return { shared:false,
+    subscribe(fn){ cb=fn; emit(); },
+    async save(rep){ const all=read(); if(!rep.id) rep.id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const i=all.findIndex(x=>x.id===rep.id); if(i>=0) all[i]=rep; else all.push(rep); lsSet(KEY,JSON.stringify(all)); emit(); return rep.id; },
+    async remove(id){ lsSet(KEY, JSON.stringify(read().filter(x=>x.id!==id))); emit(); }
+  };
+}
+function makeDbStore(db){
+  const col = db.collection('reports');
+  return { shared:true,
+    subscribe(fn, onErr){
+      const t = setTimeout(()=>onErr && onErr('slow'), 10000);
+      col.orderBy('updatedAt','desc').limit(300).onSnapshot(s => {
+        if (!s.metadata.fromCache) clearTimeout(t);
+        fn(s.docs.map(d => Object.assign({}, d.data(), {id:d.id})));
+      }, e => { clearTimeout(t); onErr && onErr(e.code); });
+    },
+    async save(rep){ const ref = rep.id ? col.doc(rep.id) : col.doc(); const body = Object.assign({}, rep); delete body.id; delete body.example;
+      await ref.set(body); return ref.id; },
+    async remove(id){ await col.doc(id).delete(); }
+  };
+}
+
+/* ---------- editor rendering ---------- */
+const fieldIds = ['project','borehole','labcode','temp','humidity','date','examiner','supervisor'];
+function loadIntoEditor(rep){
+  cur = JSON.parse(JSON.stringify(rep));
+  if (!cur.rows || !cur.rows.length) cur.rows = Array.from({length:6}, blankRow);
+  fieldIds.forEach(k => { $('#f-'+k).value = cur[k] || ''; });
+  $('#opt-calc').checked = !!cur.showCalc; $('#opt-eastern').checked = !!cur.eastern;
+  renderType(); renderTable(); setDirty(false); renderAll();
+}
+function renderType(){
+  const T = TYPES[cur.type];
+  document.querySelectorAll('.type-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type===cur.type)));
+  document.querySelectorAll('[data-only]').forEach(el => el.hidden = el.dataset.only !== cur.type);
+  $('#opt-calc-label').textContent = T.calcOpt;
+  $('#editor-title').textContent = 'إدخال نتائج فحص ' + T.name;
+  $('#example-banner').hidden = !cur.example;
+}
+function renderTable(){
+  const T = TYPES[cur.type];
+  $('#data-table thead').innerHTML = '<tr><th>#</th>' + T.cols.map(c => `<th>${esc(c.label)}<span class="u">(${c.unit})</span></th>`).join('') + `<th class="calc-h">${esc(T.calcLabel)}</th><th><span class="u">حذف</span></th></tr>`;
+  $('#data-table tbody').innerHTML = cur.rows.map((r,i) => `<tr data-i="${i}"><td class="idx">${i+1}</td>` +
+    T.cols.map(c => `<td><input id="c-${i}-${c.k}" data-i="${i}" data-k="${c.k}" inputmode="decimal" dir="ltr" autocomplete="off" value="${esc(r[c.k])}" aria-label="${esc(c.label)} صف ${i+1}"></td>`).join('') +
+    `<td class="calc" id="calc-${i}" dir="ltr"></td><td><button class="icon-btn" type="button" data-del="${i}" aria-label="حذف الصف ${i+1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join('');
+  updateCalcs();
+}
+function updateCalcs(){
+  const T = TYPES[cur.type]; const vals = []; let filled = 0;
+  cur.rows.forEach((r,i) => {
+    const res = T.calc(r); const cell = $('#calc-'+i); if (!cell) return;
+    T.cols.forEach(c => { const inp = $(`#c-${i}-${c.k}`); if (inp) inp.classList.toggle('err', !!(res.bad && res.bad.includes(c.k)) || (r[c.k]!=='' && Number.isNaN(num(r[c.k])))); });
+    if (res.err){ cell.textContent = res.err; cell.className='calc err'; }
+    else if (res.v != null){ cell.textContent = fmt(res.v) + ' %'; cell.className='calc'; vals.push(res.v); }
+    else { cell.textContent = '—'; cell.className='calc'; }
+    if (T.cols.some(c => String(r[c.k]).trim() !== '')) filled++;
+  });
+  const st = [`<span class="stat">صفوف مُدخلة <b>${filled}</b></span>`];
+  if (vals.length){
+    const avg = vals.reduce((s,v)=>s+v,0)/vals.length;
+    st.push(`<span class="stat">المعدل <b dir="ltr">${fmt(avg)} %</b></span>`, `<span class="stat">المدى <b dir="ltr">${fmt(Math.min(...vals))} – ${fmt(Math.max(...vals))}%</b></span>`);
+  }
+  $('#stats').innerHTML = st.join('');
+}
+function setDirty(d){
+  dirty = d; const s = $('#status');
+  if (d){ s.textContent = 'تغييرات غير محفوظة'; s.className='status dirty'; }
+  else { s.textContent = cur.id ? 'محفوظة' : 'فورما جديدة'; s.className='status'; }
+  if (d) lsSet(DRAFT_KEY, JSON.stringify(cur));
+}
+
+/* ---------- official sheet rendering ---------- */
+function pagesOf(rep){
+  const T = TYPES[rep.type];
+  const used = rep.rows.filter(r => T.cols.some(c => String(r[c.k]).trim() !== ''));
+  const pages = [];
+  for (let i=0; i<Math.max(used.length,1); i+=T.capacity) pages.push(used.slice(i, i+T.capacity));
+  return pages;
+}
+function sheetHTML(rep, rows, pageNo, pageTotal){
+  const T = TYPES[rep.type];
+  const N = v => { const s = String(v ?? '').trim(); if (!s) return ''; const n = normDigits(s); return esc(rep.eastern ? toEastern(n) : n); };
+  const order = rep.showCalc ? [...T.sheetOrder, '__calc'] : T.sheetOrder;
+  const head = order.map(k => k==='__calc' ? `<th class="calc">${esc(T.calcLabel)}</th>` : `<th>${T.sheetHead[k]}</th>`).join('');
+  let body = '';
+  for (let i=0; i<T.capacity; i++){
+    const r = rows[i];
+    body += '<tr>' + order.map(k => {
+      if (!r) return '<td></td>';
+      if (k==='__calc'){ const res = T.calc(r); return `<td>${res.v!=null ? N(fmt(res.v)) : ''}</td>`; }
+      return `<td>${N(r[k])}</td>`;
+    }).join('') + '</tr>';
+  }
+  const pg = pageTotal > 1 ? `<div class="sh-page">Page ${pageNo} / ${pageTotal}</div>` : '';
+  const date = rep.date ? N(rep.date.split('-').reverse().join('/')) : '';
+  const tbl = `<table class="sh-tbl" dir="rtl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  const code = `<div class="sh-code${rep.type==='sa'?' sa':''}">FORM CODE<br>${T.code}<br>${T.eco}</div>`;
+  if (rep.type === 'mc'){
+    return `<div class="sheet sh-mc"><div class="sh-frame">
+      <div class="sh-head"><div class="sh-titles"><div>جامعة القادسية /كلية الهندسة</div><div>مكتب الخدمات العلمية والاستشارية / المختبر الانشائي</div></div>${code}</div>
+      <div class="sh-row"><div class="sh-test">Moisture content</div>
+        <div class="sh-env"><div>درجة الحرارة : <span class="v" dir="ltr">${N(rep.temp)}${rep.temp?' °C':''}</span></div><div>الرطوبة : <span class="v" dir="ltr">${N(rep.humidity)}${rep.humidity?' %':''}</span></div></div></div>
+      <div class="sh-bh"><div>Bore hole:<span class="v">${esc(rep.borehole)}</span></div><div>Project:<span class="v" dir="auto">${esc(rep.project)}</span></div></div>
+      ${tbl}
+      <div class="sh-foot"><div>اسم الفاحص : <span class="v">${esc(rep.examiner)}</span></div><div>التوقيع :</div><div>التاريخ : <span class="d" dir="ltr">${date}</span></div></div>
+      ${pg}</div></div>`;
+  }
+  const meta = [rep.borehole ? 'Bore hole: ' + esc(rep.borehole) : '', rep.project ? 'Project: <span dir="auto">' + esc(rep.project) + '</span>' : ''].filter(Boolean).join('&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;');
+  return `<div class="sheet sh-sa"><div class="sh-frame">
+    <div class="sh-head"><div class="sh-titles"><div>جامعة القادسية /كلية الهندسة</div><div>مكتب الخدمات العلمية و الاستشارية / المختبر الانشائي</div><div class="code-line">الرمز المختبري ( ${esc(rep.labcode) || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'} )</div></div>${code}</div>
+    <div class="sh-test light">Sieve analysis</div>
+    ${meta ? `<div class="sh-meta">${meta}</div>` : ''}
+    ${tbl}
+    <div class="sh-foot"><div>اسم الفاحص : <span class="v">${esc(rep.examiner)}</span><br>التوقيع :<br>التاريخ : <span class="d" dir="ltr">${date}</span></div>
+      <div>مسؤولة المختبر : <span class="v">${esc(rep.supervisor)}</span><br>التوقيع :<br>التاريخ :</div></div>
+    ${pg}</div></div>`;
+}
+function renderPreview(){
+  const pages = pagesOf(cur);
+  $('#preview').innerHTML = pages.map((rows,i) => `<div class="page-box">${sheetHTML(cur, rows, i+1, pages.length)}</div>`).join('');
+  $('#page-count').textContent = pages.length > 1 ? pages.length + ' صفحات' : 'صفحة واحدة · A4';
+  fitPreview();
+}
+function fitPreview(){
+  document.querySelectorAll('#preview .page-box').forEach(box => {
+    const s = box.clientWidth / 794; const sh = box.firstElementChild;
+    sh.style.transform = `scale(${s})`; box.style.height = (1123*s) + 'px';
+  });
+}
+new ResizeObserver(fitPreview).observe($('#preview'));
+function renderAll(){ updateCalcs(); renderPreview(); }
+
+/* ---------- saved list ---------- */
+function renderSaved(){
+  const ul = $('#saved-list');
+  $('#saved-count').textContent = reports.length ? reports.length : '';
+  if (!reports.length){ ul.innerHTML = '<li class="empty">لا توجد فورمات محفوظة بعد.<br>أدخلي القراءات ثم اضغطي «حفظ».</li>'; return; }
+  ul.innerHTML = reports.map(r => {
+    const T = TYPES[r.type] || TYPES.mc;
+    const n = (r.rows||[]).filter(x => T.cols.some(c => String(x[c.k]||'').trim()!=='')).length;
+    const title = r.project || (r.type==='sa' && r.labcode ? 'رمز ' + r.labcode : 'بدون اسم مشروع');
+    return `<li class="saved-item${cur && cur.id===r.id ? ' active':''}" data-id="${esc(r.id)}" tabindex="0">
+      <span class="code-chip ${r.type}">${T.code}</span>
+      <div class="meta"><div class="t">${esc(title)}</div><div class="s">${esc(r.borehole||'')}${r.borehole?' · ':''}${n} عمق · <span dir="ltr">${esc(r.date||'')}</span></div></div>
+      <button class="icon-btn" type="button" data-rm="${esc(r.id)}" aria-label="حذف الفورما"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></li>`;
+  }).join('');
+}
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(msg){ let t = $('.toast'); if (!t){ t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>t.hidden=true, 3200); }
+function confirmBox(title, msg, okText){
+  return new Promise(res => { const d = $('#confirm-dlg'); $('#cd-title').textContent = title; $('#cd-msg').textContent = msg; $('#cd-ok').textContent = okText || 'نعم';
+    const done = v => { d.close(); $('#cd-ok').onclick = $('#cd-cancel').onclick = null; res(v); };
+    $('#cd-ok').onclick = () => done(true); $('#cd-cancel').onclick = () => done(false); d.oncancel = () => res(false);
+    try { d.showModal(); } catch(e){ res(true); } });
+}
+async function guardDirty(){ if (!dirty) return true; return confirmBox('تغييرات غير محفوظة', 'ستفقدين التعديلات الحالية إذا تابعتِ. هل تريدين المتابعة؟', 'متابعة بدون حفظ'); }
+
+/* ---------- events ---------- */
+document.querySelectorAll('.type-opt').forEach(b => b.addEventListener('click', () => {
+  if (cur.type === b.dataset.type) return;
+  cur.type = b.dataset.type;
+  if (cur.example){ cur.example = false; cur.rows = Array.from({length:6}, blankRow); cur.project=''; cur.borehole=''; cur.temp=''; cur.humidity=''; fieldIds.forEach(k => $('#f-'+k).value = cur[k]||''); }
+  renderType(); renderTable(); setDirty(true); renderAll();
+}));
+fieldIds.forEach(k => $('#f-'+k).addEventListener('input', e => { cur[k] = e.target.value; setDirty(true); renderPreview(); }));
+$('#opt-calc').addEventListener('change', e => { cur.showCalc = e.target.checked; setDirty(true); renderPreview(); });
+$('#opt-eastern').addEventListener('change', e => { cur.eastern = e.target.checked; setDirty(true); renderPreview(); });
+
+const tbody = $('#data-table tbody');
+tbody.addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return; cur.rows[+t.dataset.i][t.dataset.k] = t.value; setDirty(true); renderAll(); });
+tbody.addEventListener('keydown', e => {
+  const t = e.target; if (!t.dataset.k || e.key !== 'Enter') return; e.preventDefault();
+  const i = +t.dataset.i + 1;
+  if (i >= cur.rows.length){ cur.rows.push(blankRow()); renderTable(); }
+  const n = $(`#c-${i}-${t.dataset.k}`); n && n.focus(); n && n.select();
+});
+tbody.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return;
+  cur.rows.splice(+b.dataset.del, 1); if (!cur.rows.length) cur.rows.push(blankRow()); renderTable(); setDirty(true); renderAll(); });
+$('#btn-add-row').addEventListener('click', () => { cur.rows.push(blankRow()); renderTable(); setDirty(true); const i = cur.rows.length-1; const n=$(`#c-${i}-depth`); n && n.focus(); });
+$('#btn-toggle-fill').addEventListener('click', () => { $('#fill-box').hidden = !$('#fill-box').hidden; });
+$('#btn-fill').addEventListener('click', () => {
+  const s = num($('#fill-start').value), st = num($('#fill-step').value), n = Math.round(num($('#fill-count').value));
+  if ([s,st,n].some(v => v==null || Number.isNaN(v)) || n < 1 || n > 200){ toast('أدخلي عمق البداية والمسافة وعدد الأعماق بأرقام صحيحة'); return; }
+  while (cur.rows.length < n) cur.rows.push(blankRow());
+  for (let i=0; i<n; i++) cur.rows[i].depth = String(Math.round((s + i*st)*100)/100);
+  renderTable(); setDirty(true); renderAll(); $('#fill-box').hidden = true; toast('تمت كتابة ' + n + ' أعماق');
+});
+$('#btn-clear-example').addEventListener('click', () => { loadIntoEditor(newReport(cur.type)); lsSet(DRAFT_KEY,''); });
+$('#btn-new').addEventListener('click', async () => { if (!(await guardDirty())) return; loadIntoEditor(newReport(cur.type)); lsSet(DRAFT_KEY,''); renderSaved(); });
+
+$('#btn-save').addEventListener('click', async () => {
+  if (!store) return;
+  const btn = $('#btn-save'); btn.disabled = true;
+  try {
+    cur.example = false; cur.updatedAt = Date.now();
+    const body = JSON.parse(JSON.stringify(cur));
+    // keep only filled rows plus one blank to continue typing
+    const T = TYPES[cur.type];
+    body.rows = body.rows.filter(r => T.cols.some(c => String(r[c.k]).trim()!==''));
+    const id = await store.save(body);
+    cur.id = id; setDirty(false); lsSet(DRAFT_KEY,''); $('#example-banner').hidden = true; renderSaved(); toast('تم حفظ الفورما');
+  } catch(e){ toast(e && e.code === 'invalid_argument' ? 'ليست لديك صلاحية الحفظ في هذا السجل' : 'تعذّر الحفظ، حاولي مرة أخرى'); }
+  btn.disabled = false;
+});
+
+$('#saved-list').addEventListener('click', async e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm){ e.stopPropagation();
+    const r = reports.find(x => x.id === rm.dataset.rm);
+    if (!(await confirmBox('حذف الفورما', `سيتم حذف «${(r && (r.project||r.labcode)) || 'بدون اسم'}» نهائياً.`, 'حذف'))) return;
+    try { await store.remove(rm.dataset.rm); if (cur.id === rm.dataset.rm){ cur.id = null; setDirty(true); } toast('تم الحذف'); } catch(err){ toast('تعذّر الحذف'); }
+    return; }
+  const li = e.target.closest('.saved-item'); if (!li) return;
+  const r = reports.find(x => x.id === li.dataset.id); if (!r || (cur && cur.id === r.id && !dirty)) return;
+  if (!(await guardDirty())) return;
+  loadIntoEditor(r); renderSaved();
+});
+$('#saved-list').addEventListener('keydown', e => { if (e.key==='Enter' && e.target.classList.contains('saved-item')) e.target.click(); });
+
+/* ---------- PDF ---------- */
+let downloads = null;
+function fileName(){
+  const T = TYPES[cur.type];
+  const part = s => String(s||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_').slice(0,40);
+  return [T.code.replace(' ',''), part(cur.borehole), part(cur.type==='sa'?cur.labcode:''), cur.date || today()].filter(Boolean).join('_') + '.pdf';
+}
+$('#btn-pdf').addEventListener('click', async () => {
+  if (!window.html2canvas || !window.jspdf){ toast('مكتبة إنشاء الـ PDF لم تُحمّل، تحققي من الاتصال وأعيدي فتح الصفحة'); return; }
+  const busy = document.createElement('div'); busy.className='busy'; busy.innerHTML='<div>جاري إنشاء ملف الـ PDF…</div>'; document.body.appendChild(busy);
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const pages = pagesOf(cur); const root = $('#print-root');
+    const pdf = new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4'});
+    for (let i=0; i<pages.length; i++){
+      root.innerHTML = sheetHTML(cur, pages[i], i+1, pages.length);
+      const canvas = await window.html2canvas(root.firstElementChild, {scale:2.5, backgroundColor:'#ffffff', logging:false, useCORS:true});
+      if (i) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+    }
+    root.innerHTML = '';
+    const blob = pdf.output('blob');
+    if (!downloads){ busy.remove(); offerFile(blob, fileName()); return; }
+    busy.remove();
+    await downloads.save({filename:fileName(), data:blob});
+    toast('تم حفظ ملف ' + fileName());
+  } catch(e){
+    busy.remove();
+    const c = e && e.code;
+    if (c === 'declined') return;
+    toast(c === 'rate_limited' ? 'هناك نافذة تنزيل مفتوحة، انتظري قليلاً ثم أعيدي المحاولة' : c === 'host_unavailable' ? 'هذا التطبيق لا يدعم حفظ الملفات، افتحي الصفحة من متصفح الحاسوب' : 'تعذّر إنشاء ملف الـ PDF');
+  }
+});
+
+/* ---------- standalone app: save / share / backup ---------- */
+function saveBlob(blob, name){
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function offerFile(blob, name){
+  const file = new File([blob], name, {type:'application/pdf'});
+  const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
+  const d = $('#out-dlg'); $('#out-name').textContent = name; $('#out-share').hidden = !canShare;
+  $('#out-save').onclick = () => { saveBlob(blob, name); d.close(); toast('تم حفظ الملف في مجلد التنزيلات'); };
+  $('#out-share').onclick = async () => { try { await navigator.share({files:[file], title:name}); d.close(); } catch(e){} };
+  $('#out-close').onclick = () => d.close();
+  try { d.showModal(); } catch(e){ saveBlob(blob, name); }
+}
+$('#btn-export').addEventListener('click', () => {
+  const data = JSON.stringify({app:'soil-lab', version:1, exportedAt:new Date().toISOString(), reports}, null, 1);
+  saveBlob(new Blob([data], {type:'application/json'}), 'soil-lab-backup-' + today() + '.json');
+  toast('تم حفظ النسخة الاحتياطية (' + reports.length + ' فورما)');
+});
+$('#imp-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const list = Array.isArray(j) ? j : j.reports;
+    if (!Array.isArray(list)) throw 0;
+    let n = 0; for (const r of list){ if (r && r.rows && TYPES[r.type]){ await store.save(Object.assign({}, r)); n++; } }
+    toast('تم استرجاع ' + n + ' فورما');
+  } catch(err){ toast('الملف غير صالح. اختاري ملف نسخة احتياطية من هذا التطبيق'); }
+});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- boot ---------- */
+(function boot(){
+  let draft = null; try { const d = lsGet(DRAFT_KEY); if (d) draft = JSON.parse(d); } catch(e){}
+  loadIntoEditor(draft && draft.rows ? draft : exampleReport());
+  if (draft && draft.rows) setDirty(true);
+  const useLocal = () => { store = makeLocalStore(); $('#store-note').textContent = 'تُحفظ الفورمات على هذا الجهاز. استخدمي «نسخة احتياطية» لنقلها أو حفظها.'; store.subscribe(list => { reports = list; renderSaved(); }); };
+  const timer = setTimeout(() => { if (!store) useLocal(); }, 11000);
+  const c = window.claude;
+  if (!c || !c.use){ clearTimeout(timer); useLocal(); return; }
+  c.use('downloads').then(d => { downloads = d; if (!d) $('#btn-pdf').title = 'التنزيل غير متاح هنا'; }).catch(()=>{});
+  c.use('db').then(db => {
+    clearTimeout(timer); if (store) return;
+    if (!db){ useLocal(); return; }
+    store = makeDbStore(db);
+    $('#store-note').textContent = 'تُحفظ الفورمات في سجل المختبر المشترك ويمكن فتحها من أي جهاز.';
+    store.subscribe(list => { reports = list; renderSaved(); }, code => { if (code==='slow' && !reports.length) $('#saved-list').innerHTML = '<li class="empty">تعذّر الوصول إلى السجل حالياً. سيظهر عند عودة الاتصال.</li>'; });
+  }).catch(() => { clearTimeout(timer); if (!store) useLocal(); });
+})();
+})();
+</script>
+
+</body>
+</html>
