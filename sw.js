@@ -1,5 +1,5 @@
 // Offline cache: app shell precached, Google Fonts cached on first use.
-const CACHE = 'soil-lab-v4';
+const CACHE = 'soil-lab-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'libs/html2canvas.min.js', 'libs/jspdf.umd.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

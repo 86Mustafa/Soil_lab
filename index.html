@@ -273,7 +273,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
 
       <div>
         <p class="section-title">قراءات الفحص <span class="label" id="unit-note">(الأوزان بالغرام، العمق بالمتر)</span></p>
-        <div class="formula" id="formula" data-only="ch"><b>المعادلات المستخدمة</b><ul><li><span>SO3</span> = (W2 − W1) ÷ 2 × 34.3</li><li><span>Gypsum</span> = SO3 × 14.2</li><li><span>TSS%</span> = Gypsum × 14.1</li><li><span>OM%</span> = (20 − W3) ÷ 20</li></ul>W1 و W2: وزن عينة SO3 قبل الحرق وبعده. W3: وزن عينة OM بعد الحرق، ووزنها قبل الحرق 20 غم. النتائج بأربع مراتب عشرية دون تقريب (تُقطع المرتبة الخامسة).</div>
+        <div class="formula" id="formula" data-only="ch"><b>المعادلات المستخدمة</b><ul><li><span>SO3</span> = (W2 − W1) ÷ 2 × 34.3</li><li><span>Gypsum</span> = SO3 × 14.2</li><li><span>TSS%</span> = Gypsum × 14.1</li><li><span>OM%</span> = (20 − W3) ÷ 20</li></ul>W1 و W2: وزن عينة SO3 قبل الحرق وبعده. W3: وزن عينة OM بعد الحرق، ووزنها قبل الحرق 20 غم. النتائج بأربع مراتب عشرية دون تقريب، وكل خطوة تُحسب من القيمة المكتوبة قبلها (كما في الحاسبة).</div>
         <div class="tbl-wrap"><table class="data" id="data-table"><thead></thead><tbody></tbody></table></div>
       </div>
 
@@ -384,7 +384,9 @@ TYPES.ch = {
     ['s1','s2','o2'].forEach(k => { if (Number.isNaN(num(r[k]))) out.bad.push(k); });
     if (s1!=null && s2!=null && !Number.isNaN(s1) && !Number.isNaN(s2)){
       const d = Math.round((s2 - s1) * 1e6) / 1e6;
-      out.so3 = d / K.so3Div * K.so3Mul; out.gyp = out.so3 * K.gyp; out.tss = out.gyp * K.tss;
+      // each step starts from the previous value as written (4 decimals, truncated), like the lab's calculator
+      const t4 = n => Math.sign(n) * Math.floor(Number((Math.abs(n) * 10000).toFixed(6))) / 10000;
+      out.so3 = t4(d / K.so3Div * K.so3Mul); out.gyp = t4(out.so3 * K.gyp); out.tss = t4(out.gyp * K.tss);
       if (s2 < s1){ out.bad.push('s2'); out.errs.so3 = out.errs.gyp = out.errs.tss = 'W2 أقل من W1'; }
     }
     if (o2!=null && !Number.isNaN(o2)){
