@@ -87,18 +87,18 @@ main.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 440px;gap:20p
 .saved-item .s{font-size:.78rem;color:var(--muted)}
 .code-chip{font-family:var(--f-num);font-size:.72rem;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);flex:none;margin-top:2px;direction:ltr}
 .code-chip.sa{background:var(--soil-soft);color:var(--soil)}
+.code-chip.ch{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong)}
 .empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:.88rem}
 .backup-row{display:flex;gap:6px;padding:0 10px 12px;flex-wrap:wrap}.backup-row .btn{font-size:.82rem;padding:6px 10px}
 .store-note{font-size:.75rem;color:var(--muted);padding:8px 16px 14px}
 
 /* type switch */
-.type-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .type-opt{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--surface);text-align:start;display:flex;flex-direction:column;gap:2px}
 .type-opt:hover{border-color:var(--line-strong)}
 .type-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .type-opt .n{font-family:var(--f-display);font-weight:600}
 .type-opt .c{font-family:var(--f-num);font-size:.75rem;color:var(--muted);direction:ltr;text-align:end}
-@media (max-width:480px){.type-switch{grid-template-columns:1fr}}
 
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -128,6 +128,12 @@ table.data input.err{border-color:var(--bad);background:var(--bad-soft)}
 td.calc{font-family:var(--f-num);color:var(--soil);font-weight:500;font-variant-numeric:tabular-nums;min-width:80px}
 td.calc.err{color:var(--bad);font-family:var(--f-body);font-size:.75rem}
 th.calc-h{color:var(--soil)!important}
+.formula{font-size:.8rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;line-height:1.9}
+.formula b{color:var(--ink);font-weight:600}
+.formula ul{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}
+.formula li{direction:ltr;text-align:left;font-family:var(--f-num);color:var(--ink);font-size:.82rem}
+.formula li span{color:var(--soil)}
+table.data.wide input{min-width:96px}
 .tbl-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
 .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.8rem;color:var(--muted)}
@@ -181,6 +187,11 @@ table.sh-tbl th.calc{font-size:13.5px;font-weight:700}
 .sh-sa .sh-foot{border:1px solid var(--paper-ink);display:grid;grid-template-columns:1fr 1fr;margin-inline:10px}
 .sh-sa .sh-foot > div{padding:8px 18px 14px;font-size:14px;line-height:2.4}
 .sh-sa .sh-foot > div + div{border-right:1px solid var(--paper-ink)}
+.sh-ch table.sh-tbl{width:100%}
+.sh-ch table.sh-tbl th{height:46px;font-family:var(--f-sheet-lat);font-size:16px;vertical-align:middle;padding-top:0}
+.sh-ch table.sh-tbl td{height:44px}
+.sh-ch .sh-titles{line-height:2.4;flex:none}
+.sh-ch .sh-foot{align-self:flex-start;width:300px;min-height:130px;border:1px solid var(--paper-ink);padding:8px 16px;font-size:15px;line-height:2.3}
 .sh-page{font-family:var(--f-sheet-lat);font-size:11px;direction:ltr;text-align:left;margin-top:-6px}
 #print-root{position:fixed;left:-12000px;top:0;pointer-events:none}
 
@@ -237,6 +248,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
         <div class="type-switch" role="group" aria-label="نوع الفحص">
           <button class="type-opt" type="button" data-type="mc" id="type-mc"><span class="n">المحتوى الرطوبي</span><span class="c">Moisture content · T 69</span></button>
           <button class="type-opt" type="button" data-type="sa" id="type-sa"><span class="n">التحليل المنخلي (منخل 200)</span><span class="c">Sieve analysis · T 72</span></button>
+          <button class="type-opt" type="button" data-type="ch" id="type-ch"><span class="n">الفحوصات الكيميائية</span><span class="c">Chemical test · SO3 · TSS · OM · Gypsum</span></button>
         </div>
       </div>
 
@@ -251,8 +263,8 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
           <label class="field"><span class="label">اسم المشروع (Project)</span><input id="f-project" autocomplete="off"></label>
           <label class="field"><span class="label">رقم البئر (Bore hole)</span><input id="f-borehole" class="ltr" placeholder="BH-1" autocomplete="off"></label>
           <label class="field" data-only="sa"><span class="label">الرمز المختبري</span><input id="f-labcode" class="ltr" autocomplete="off"></label>
-          <label class="field" data-only="mc"><span class="label">درجة الحرارة (°C)</span><input id="f-temp" inputmode="decimal" class="ltr" autocomplete="off"></label>
-          <label class="field" data-only="mc"><span class="label">الرطوبة (%)</span><input id="f-humidity" inputmode="decimal" class="ltr" autocomplete="off"></label>
+          <label class="field" data-only="mc ch"><span class="label">درجة الحرارة (°C)</span><input id="f-temp" inputmode="decimal" class="ltr" autocomplete="off"></label>
+          <label class="field" data-only="mc ch"><span class="label">الرطوبة (%)</span><input id="f-humidity" inputmode="decimal" class="ltr" autocomplete="off"></label>
           <label class="field"><span class="label">التاريخ</span><input id="f-date" type="date"></label>
           <label class="field"><span class="label">اسم الفاحص</span><input id="f-examiner" autocomplete="name"></label>
           <label class="field" data-only="sa"><span class="label">مسؤولة المختبر</span><input id="f-supervisor" autocomplete="off"></label>
@@ -261,6 +273,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
 
       <div>
         <p class="section-title">قراءات الفحص <span class="label" id="unit-note">(الأوزان بالغرام، العمق بالمتر)</span></p>
+        <div class="formula" id="formula" data-only="ch"><b>المعادلات المستخدمة</b><ul><li><span>SO3</span> = (W2 − W1) ÷ 2 × 34.3</li><li><span>Gypsum</span> = SO3 × 14.2</li><li><span>TSS%</span> = Gypsum × 14.1</li><li><span>OM%</span> = (20 − W3) ÷ 20</li></ul>W1 و W2: وزن عينة SO3 قبل الحرق وبعده. W3: وزن عينة OM بعد الحرق، ووزنها قبل الحرق 20 غم. النتائج بأربع مراتب عشرية.</div>
         <div class="tbl-wrap"><table class="data" id="data-table"><thead></thead><tbody></tbody></table></div>
       </div>
 
@@ -279,7 +292,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
       </div>
 
       <div class="opts">
-        <label class="check"><input type="checkbox" id="opt-calc"><span id="opt-calc-label">إضافة عمود نسبة الرطوبة المحسوبة إلى الـ PDF</span></label>
+        <label class="check" data-only="mc sa"><input type="checkbox" id="opt-calc"><span id="opt-calc-label">إضافة عمود نسبة الرطوبة المحسوبة إلى الـ PDF</span></label>
         <label class="check"><input type="checkbox" id="opt-eastern"><span>كتابة الأرقام في الـ PDF بالأرقام العربية (١٢٣)</span></label>
       </div>
     </div>
@@ -353,8 +366,38 @@ const TYPES = {
   }
 };
 
+TYPES.ch = {
+  code:null, fileTag:'Chemical', chip:'CHEM', name:'التحليل الكيميائي', capacity:7, multi:true,
+  cols:[
+    {k:'depth', label:'العمق', unit:'م'},
+    {k:'s1', label:'SO3 — الوزن قبل الحرق W1', unit:'غم'},
+    {k:'s2', label:'SO3 — الوزن بعد الحرق W2', unit:'غم'},
+    {k:'o2', label:'OM — الوزن بعد الحرق W3', unit:'غم'}
+  ],
+  outs:[{k:'so3',label:'SO3'},{k:'tss',label:'TSS%'},{k:'om',label:'OM%'},{k:'gyp',label:'GYPSUM'}],
+  sheetOrder:['depth','so3','tss','om','gyp'],
+  sheetHead:{depth:'Depth', so3:'SO3', tss:'TSS%', om:'OM%', gyp:'GYPSUM'},
+  K:{so3Div:2, so3Mul:34.3, gyp:14.2, tss:14.1, omW:20},
+  compute(r){
+    const K=this.K, out={bad:[], errs:{}};
+    const s1=num(r.s1), s2=num(r.s2), o2=num(r.o2);
+    ['s1','s2','o2'].forEach(k => { if (Number.isNaN(num(r[k]))) out.bad.push(k); });
+    if (s1!=null && s2!=null && !Number.isNaN(s1) && !Number.isNaN(s2)){
+      out.so3 = (s2 - s1) / K.so3Div * K.so3Mul; out.gyp = out.so3 * K.gyp; out.tss = out.gyp * K.tss;
+      if (s2 < s1){ out.bad.push('s2'); out.errs.so3 = out.errs.gyp = out.errs.tss = 'W2 أقل من W1'; }
+    }
+    if (o2!=null && !Number.isNaN(o2)){
+      if (o2 > K.omW){ out.bad.push('o2'); out.errs.om = 'W3 أكبر من 20'; }
+      out.om = (K.omW - o2) / K.omW;
+    }
+    return out;
+  }
+};
+TYPES.mc.fileTag='T69'; TYPES.sa.fileTag='T72'; TYPES.mc.chip='T 69'; TYPES.sa.chip='T 72';
+const fmt4 = n => n.toFixed(4);
+
 /* ---------- state ---------- */
-const blankRow = () => ({depth:'',a:'',b:'',c:'',w:'',r:''});
+const blankRow = () => ({depth:'',a:'',b:'',c:'',w:'',r:'',s1:'',s2:'',o2:''});
 function newReport(type){
   return {id:null, type:type||'mc', project:'', borehole:'', labcode:'', temp:'', humidity:'',
     date:today(), examiner:'', supervisor:'', showCalc:false, eastern:false,
@@ -418,21 +461,39 @@ function loadIntoEditor(rep){
 function renderType(){
   const T = TYPES[cur.type];
   document.querySelectorAll('.type-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type===cur.type)));
-  document.querySelectorAll('[data-only]').forEach(el => el.hidden = el.dataset.only !== cur.type);
-  $('#opt-calc-label').textContent = T.calcOpt;
+  document.querySelectorAll('[data-only]').forEach(el => el.hidden = !el.dataset.only.split(' ').includes(cur.type));
+  if (T.calcOpt) $('#opt-calc-label').textContent = T.calcOpt;
   $('#editor-title').textContent = 'إدخال نتائج فحص ' + T.name;
   $('#example-banner').hidden = !cur.example;
 }
 function renderTable(){
   const T = TYPES[cur.type];
-  $('#data-table thead').innerHTML = '<tr><th>#</th>' + T.cols.map(c => `<th>${esc(c.label)}<span class="u">(${c.unit})</span></th>`).join('') + `<th class="calc-h">${esc(T.calcLabel)}</th><th><span class="u">حذف</span></th></tr>`;
+  $('#data-table').classList.toggle('wide', !!T.multi);
+  $('#data-table thead').innerHTML = '<tr><th>#</th>' + T.cols.map(c => `<th>${esc(c.label)}<span class="u">(${c.unit})</span></th>`).join('') + (T.multi ? T.outs.map(o => `<th class="calc-h">${esc(o.label)}</th>`).join('') : `<th class="calc-h">${esc(T.calcLabel)}</th>`) + `<th><span class="u">حذف</span></th></tr>`;
   $('#data-table tbody').innerHTML = cur.rows.map((r,i) => `<tr data-i="${i}"><td class="idx">${i+1}</td>` +
     T.cols.map(c => `<td><input id="c-${i}-${c.k}" data-i="${i}" data-k="${c.k}" inputmode="decimal" dir="ltr" autocomplete="off" value="${esc(r[c.k])}" aria-label="${esc(c.label)} صف ${i+1}"></td>`).join('') +
-    `<td class="calc" id="calc-${i}" dir="ltr"></td><td><button class="icon-btn" type="button" data-del="${i}" aria-label="حذف الصف ${i+1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join('');
+    (T.multi ? T.outs.map(o => `<td class="calc" id="calc-${i}-${o.k}" dir="ltr"></td>`).join('') : `<td class="calc" id="calc-${i}" dir="ltr"></td>`) + `<td><button class="icon-btn" type="button" data-del="${i}" aria-label="حذف الصف ${i+1}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join('');
   updateCalcs();
 }
 function updateCalcs(){
   const T = TYPES[cur.type]; const vals = []; let filled = 0;
+  if (T.multi){
+    const mx = {};
+    cur.rows.forEach((r,i) => {
+      const res = T.compute(r);
+      T.cols.forEach(c => { const inp = $(`#c-${i}-${c.k}`); if (inp) inp.classList.toggle('err', res.bad.includes(c.k)); });
+      T.outs.forEach(o => { const cell = $(`#calc-${i}-${o.k}`); if (!cell) return;
+        if (res.errs[o.k]){ cell.textContent = res.errs[o.k]; cell.className = 'calc err'; }
+        else if (res[o.k] != null){ cell.textContent = fmt4(res[o.k]); cell.className = 'calc'; mx[o.k] = Math.max(mx[o.k] ?? -Infinity, res[o.k]); }
+        else { cell.textContent = '—'; cell.className = 'calc'; } });
+      if (T.cols.some(c => String(r[c.k]).trim() !== '')) filled++;
+    });
+    const st = [`<span class="stat">صفوف مُدخلة <b>${filled}</b></span>`];
+    if (mx.so3 != null) st.push(`<span class="stat">أعلى SO3 <b dir="ltr">${fmt4(mx.so3)}</b></span>`);
+    if (mx.om != null) st.push(`<span class="stat">أعلى OM% <b dir="ltr">${fmt4(mx.om)}</b></span>`);
+    $('#stats').innerHTML = st.join('');
+    return;
+  }
   cur.rows.forEach((r,i) => {
     const res = T.calc(r); const cell = $('#calc-'+i); if (!cell) return;
     T.cols.forEach(c => { const inp = $(`#c-${i}-${c.k}`); if (inp) inp.classList.toggle('err', !!(res.bad && res.bad.includes(c.k)) || (r[c.k]!=='' && Number.isNaN(num(r[c.k])))); });
@@ -466,7 +527,8 @@ function pagesOf(rep){
 function sheetHTML(rep, rows, pageNo, pageTotal){
   const T = TYPES[rep.type];
   const N = v => { const s = String(v ?? '').trim(); if (!s) return ''; const n = normDigits(s); return esc(rep.eastern ? toEastern(n) : n); };
-  const order = rep.showCalc ? [...T.sheetOrder, '__calc'] : T.sheetOrder;
+  const order = (rep.showCalc && !T.multi) ? [...T.sheetOrder, '__calc'] : T.sheetOrder;
+  const res4 = r => T.multi ? T.compute(r) : null;
   const head = order.map(k => k==='__calc' ? `<th class="calc">${esc(T.calcLabel)}</th>` : `<th>${T.sheetHead[k]}</th>`).join('');
   let body = '';
   for (let i=0; i<T.capacity; i++){
@@ -474,12 +536,23 @@ function sheetHTML(rep, rows, pageNo, pageTotal){
     body += '<tr>' + order.map(k => {
       if (!r) return '<td></td>';
       if (k==='__calc'){ const res = T.calc(r); return `<td>${res.v!=null ? N(fmt(res.v)) : ''}</td>`; }
+      if (T.multi && k !== 'depth'){ const x = res4(r); const v = x.errs[k] ? null : x[k]; return `<td>${v!=null ? N(fmt4(v)) : ''}</td>`; }
       return `<td>${N(r[k])}</td>`;
     }).join('') + '</tr>';
   }
   const pg = pageTotal > 1 ? `<div class="sh-page">Page ${pageNo} / ${pageTotal}</div>` : '';
   const date = rep.date ? N(rep.date.split('-').reverse().join('/')) : '';
   const tbl = `<table class="sh-tbl" dir="rtl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  if (rep.type === 'ch'){
+    return `<div class="sheet sh-ch"><div class="sh-frame">
+      <div class="sh-titles"><div>جامعة القادسية /كلية الهندسة</div><div>مكتب الخدمات العلمية والاستشارية / المختبر الانشائي</div></div>
+      <div class="sh-row"><div class="sh-test">Chemical test</div>
+        <div class="sh-env"><div>درجة الحرارة : <span class="v" dir="ltr">${N(rep.temp)}${rep.temp?' °C':''}</span></div><div>الرطوبة : <span class="v" dir="ltr">${N(rep.humidity)}${rep.humidity?' %':''}</span></div></div></div>
+      <div class="sh-bh"><div>Bore hole:<span class="v">${esc(rep.borehole)}</span></div><div>Project:<span class="v" dir="auto">${esc(rep.project)}</span></div></div>
+      ${tbl.replace('dir="rtl"','dir="ltr"')}
+      <div class="sh-foot"><div>اسم الفاحص : <span class="v">${esc(rep.examiner)}</span></div><div>التوقيع :</div><div>التاريخ : <span class="d" dir="ltr">${date}</span></div></div>
+      ${pg}</div></div>`;
+  }
   const code = `<div class="sh-code${rep.type==='sa'?' sa':''}">FORM CODE<br>${T.code}<br>${T.eco}</div>`;
   if (rep.type === 'mc'){
     return `<div class="sheet sh-mc"><div class="sh-frame">
@@ -526,7 +599,7 @@ function renderSaved(){
     const n = (r.rows||[]).filter(x => T.cols.some(c => String(x[c.k]||'').trim()!=='')).length;
     const title = r.project || (r.type==='sa' && r.labcode ? 'رمز ' + r.labcode : 'بدون اسم مشروع');
     return `<li class="saved-item${cur && cur.id===r.id ? ' active':''}" data-id="${esc(r.id)}" tabindex="0">
-      <span class="code-chip ${r.type}">${T.code}</span>
+      <span class="code-chip ${r.type}">${T.chip}</span>
       <div class="meta"><div class="t">${esc(title)}</div><div class="s">${esc(r.borehole||'')}${r.borehole?' · ':''}${n} عمق · <span dir="ltr">${esc(r.date||'')}</span></div></div>
       <button class="icon-btn" type="button" data-rm="${esc(r.id)}" aria-label="حذف الفورما"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></li>`;
   }).join('');
@@ -611,7 +684,7 @@ let downloads = null;
 function fileName(){
   const T = TYPES[cur.type];
   const part = s => String(s||'').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_').slice(0,40);
-  return [T.code.replace(' ',''), part(cur.borehole), part(cur.type==='sa'?cur.labcode:''), cur.date || today()].filter(Boolean).join('_') + '.pdf';
+  return [T.fileTag, part(cur.borehole), part(cur.type==='sa'?cur.labcode:''), cur.date || today()].filter(Boolean).join('_') + '.pdf';
 }
 $('#btn-pdf').addEventListener('click', async () => {
   if (!window.html2canvas || !window.jspdf){ toast('مكتبة إنشاء الـ PDF لم تُحمّل، تحققي من الاتصال وأعيدي فتح الصفحة'); return; }
