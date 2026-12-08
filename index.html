@@ -273,7 +273,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-start}
 
       <div>
         <p class="section-title">قراءات الفحص <span class="label" id="unit-note">(الأوزان بالغرام، العمق بالمتر)</span></p>
-        <div class="formula" id="formula" data-only="ch"><b>المعادلات المستخدمة</b><ul><li><span>SO3</span> = (W2 − W1) ÷ 2 × 34.3</li><li><span>Gypsum</span> = SO3 × 14.2</li><li><span>TSS%</span> = Gypsum × 14.1</li><li><span>OM%</span> = (20 − W3) ÷ 20</li></ul>W1 و W2: وزن عينة SO3 قبل الحرق وبعده. W3: وزن عينة OM بعد الحرق، ووزنها قبل الحرق 20 غم. النتائج بأربع مراتب عشرية.</div>
+        <div class="formula" id="formula" data-only="ch"><b>المعادلات المستخدمة</b><ul><li><span>SO3</span> = (W2 − W1) ÷ 2 × 34.3</li><li><span>Gypsum</span> = SO3 × 14.2</li><li><span>TSS%</span> = Gypsum × 14.1</li><li><span>OM%</span> = (20 − W3) ÷ 20</li></ul>W1 و W2: وزن عينة SO3 قبل الحرق وبعده. W3: وزن عينة OM بعد الحرق، ووزنها قبل الحرق 20 غم. النتائج بأربع مراتب عشرية دون تقريب (تُقطع المرتبة الخامسة).</div>
         <div class="tbl-wrap"><table class="data" id="data-table"><thead></thead><tbody></tbody></table></div>
       </div>
 
@@ -383,18 +383,20 @@ TYPES.ch = {
     const s1=num(r.s1), s2=num(r.s2), o2=num(r.o2);
     ['s1','s2','o2'].forEach(k => { if (Number.isNaN(num(r[k]))) out.bad.push(k); });
     if (s1!=null && s2!=null && !Number.isNaN(s1) && !Number.isNaN(s2)){
-      out.so3 = (s2 - s1) / K.so3Div * K.so3Mul; out.gyp = out.so3 * K.gyp; out.tss = out.gyp * K.tss;
+      const d = Math.round((s2 - s1) * 1e6) / 1e6;
+      out.so3 = d / K.so3Div * K.so3Mul; out.gyp = out.so3 * K.gyp; out.tss = out.gyp * K.tss;
       if (s2 < s1){ out.bad.push('s2'); out.errs.so3 = out.errs.gyp = out.errs.tss = 'W2 أقل من W1'; }
     }
     if (o2!=null && !Number.isNaN(o2)){
       if (o2 > K.omW){ out.bad.push('o2'); out.errs.om = 'W3 أكبر من 20'; }
-      out.om = (K.omW - o2) / K.omW;
+      out.om = (Math.round((K.omW - o2) * 1e6) / 1e6) / K.omW;
     }
     return out;
   }
 };
 TYPES.mc.fileTag='T69'; TYPES.sa.fileTag='T72'; TYPES.mc.chip='T 69'; TYPES.sa.chip='T 72';
-const fmt4 = n => n.toFixed(4);
+// 4 decimals by truncation (as the lab's calculator sheet does), guarding float noise
+const fmt4 = n => (Math.sign(n) * Math.floor(Number((Math.abs(n) * 10000).toFixed(6))) / 10000).toFixed(4);
 
 /* ---------- state ---------- */
 const blankRow = () => ({depth:'',a:'',b:'',c:'',w:'',r:'',s1:'',s2:'',o2:''});
