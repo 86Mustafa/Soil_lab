@@ -396,6 +396,7 @@ TYPES.ch = {
 };
 TYPES.mc.fileTag='T69'; TYPES.sa.fileTag='T72'; TYPES.mc.chip='T 69'; TYPES.sa.chip='T 72';
 // 4 decimals by truncation (as the lab's calculator sheet does), guarding float noise
+const fmtOut = (k, n) => k === 'om' ? fmt4(n).replace(/\.?0+$/, '') : fmt4(n);
 const fmt4 = n => (Math.sign(n) * Math.floor(Number((Math.abs(n) * 10000).toFixed(6))) / 10000).toFixed(4);
 
 /* ---------- state ---------- */
@@ -486,7 +487,7 @@ function updateCalcs(){
       T.cols.forEach(c => { const inp = $(`#c-${i}-${c.k}`); if (inp) inp.classList.toggle('err', res.bad.includes(c.k)); });
       T.outs.forEach(o => { const cell = $(`#calc-${i}-${o.k}`); if (!cell) return;
         if (res.errs[o.k]){ cell.textContent = res.errs[o.k]; cell.className = 'calc err'; }
-        else if (res[o.k] != null){ cell.textContent = fmt4(res[o.k]); cell.className = 'calc'; mx[o.k] = Math.max(mx[o.k] ?? -Infinity, res[o.k]); }
+        else if (res[o.k] != null){ cell.textContent = fmtOut(o.k, res[o.k]); cell.className = 'calc'; mx[o.k] = Math.max(mx[o.k] ?? -Infinity, res[o.k]); }
         else { cell.textContent = '—'; cell.className = 'calc'; } });
       if (T.cols.some(c => String(r[c.k]).trim() !== '')) filled++;
     });
@@ -538,7 +539,7 @@ function sheetHTML(rep, rows, pageNo, pageTotal){
     body += '<tr>' + order.map(k => {
       if (!r) return '<td></td>';
       if (k==='__calc'){ const res = T.calc(r); return `<td>${res.v!=null ? N(fmt(res.v)) : ''}</td>`; }
-      if (T.multi && k !== 'depth'){ const x = res4(r); const v = x.errs[k] ? null : x[k]; return `<td>${v!=null ? N(fmt4(v)) : ''}</td>`; }
+      if (T.multi && k !== 'depth'){ const x = res4(r); const v = x.errs[k] ? null : x[k]; return `<td>${v!=null ? N(fmtOut(k, v)) : ''}</td>`; }
       return `<td>${N(r[k])}</td>`;
     }).join('') + '</tr>';
   }
